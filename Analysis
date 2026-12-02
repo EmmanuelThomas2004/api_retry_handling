@@ -1,0 +1,50 @@
+
+import requests
+import time
+
+url = "https://jsonplaceholder.typicode.com/users"
+
+max_retries = 3
+
+for attempt in range(1, max_retries + 1):
+
+    try:
+        print("Attempt:", attempt)
+
+        response = requests.get(url, timeout=5)
+
+        response.raise_for_status()
+
+        data = response.json()
+
+        print("\nAPI request successful!")
+        print("Status Code:", response.status_code)
+        print("Total Users:", len(data))
+
+        for user in data:
+            print("\nUser ID:", user["id"])
+            print("Name:", user["name"])
+            print("Email:", user["email"])
+            print("City:", user["address"]["city"])
+            print("Company:", user["company"]["name"])
+
+        break
+
+    except requests.exceptions.Timeout:
+        print("Request timed out!")
+
+    except requests.exceptions.ConnectionError:
+        print("Internet connection problem!")
+
+    except requests.exceptions.HTTPError as e:
+        print("HTTP Error:", e)
+
+    except requests.exceptions.RequestException as e:
+        print("Request failed:", e)
+
+    if attempt < max_retries:
+        print("\nWaiting 2 seconds before retrying...")
+        time.sleep(2)
+
+    else:
+        print("\nAll 3 attempts failed!")
